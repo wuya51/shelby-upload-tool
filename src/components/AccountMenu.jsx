@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   GoogleError,
   SYNC_FILE_NAME,
+  getDeploymentGoogleClientId,
   getGoogleClientId,
-  googleClientIdFromEnv,
   googleDriveDelete,
   setGoogleClientId,
   signInWithGoogle,
@@ -34,7 +34,7 @@ export default function AccountMenu({ notify }) {
   const [open, setOpen] = useState(false);
   const [session, setSession] = useState(() => getGoogleSession());
   const [clientId, setClientId] = useState(() => getGoogleClientId());
-  const [envLocked] = useState(() => !!googleClientIdFromEnv());
+  const [envLocked] = useState(() => !!getDeploymentGoogleClientId());
   const [syncOn, setSyncOn] = useState(() => isSyncEnabled());
   const [status, setStatus] = useState(() => getSyncStatus());
   const [busy, setBusy] = useState('');

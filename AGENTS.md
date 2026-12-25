@@ -33,7 +33,7 @@
 
 ```bash
 cd F:/shelby-upload-tool
-npm test                 # node --test tests/capsule.test.mjs tests/parseKey.test.mjs tests/syncMerge.test.mjs
+npm test                 # node --test tests/capsule.test.mjs tests/parseKey.test.mjs tests/syncMerge.test.mjs tests/google.test.mjs
 npm run build            # vite build -> dist/（Vercel outputDirectory）
 ```
 
@@ -56,7 +56,9 @@ npm run build            # vite build -> dist/（Vercel outputDirectory）
   口令模式链接只带 `u`（不带 `k`），是否需要口令由胶囊 header 的 `mode` 判断（不再使用 `p=1` 标记）。
 - **Key 安全**：Access Key ID 以 `SHLB` 开头，Secret 以 `shelby_` 开头且只在 console 创建时展示一次；
   `parseKey.js` 支持控制台文案、`.env`、rclone、JSON、boto3 片段，会忽略 `<your-api-key>` 之类占位符。
-- **Google 登录（可选，默认关闭）**：纯前端 GIS token client，`VITE_GOOGLE_CLIENT_ID` 或 Account 菜单里填 Client ID；
+- **Google 登录（默认启用）**：`src/lib/google.js` 内置公开 OAuth Web Client ID（仅标识、可公开，绑定 `https://shelby-beta.vercel.app`），
+  `VITE_GOOGLE_CLIENT_ID` 可覆盖；纯前端 GIS token client，Account 面板直接显示 **Continue with Google**。
+  仅当移除内置常量（且无 env）时才回退为“粘贴 Client ID”的自取表单。**Client Secret 永不写入代码/文档/测试**，GIS token flow 也不需要它；
   作用域 `openid email profile drive.appdata`，同步文件 `shelby-capsule-sync.json` 存在用户自己的 Drive `appDataFolder`；
   Drive 备份开关默认关闭，只有手动打开后才会上传；登录 token 存 `sessionStorage`（约 1 小时过期）。
   **登录/OAuth 与 Shelby console 的 key 创建是两套体系**：应用内无法调 Shelby 私有接口创建 key，只能引导用户去 console 创建后粘贴回来。

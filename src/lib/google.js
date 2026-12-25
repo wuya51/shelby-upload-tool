@@ -4,6 +4,9 @@
 import { clearGoogleSession, getGoogleSession, saveGoogleSession } from './storage.js';
 
 const CLIENT_KEY = 'shelby-capsule:google-client-id';
+// Public OAuth web Client ID for this deployment's origin (a Client ID is not a
+// secret). `VITE_GOOGLE_CLIENT_ID` overrides it for forks on other domains.
+const BUILT_IN_CLIENT_ID = '4830962674-gsnn96aen6afna22uk4qouh5jm1jrt61.apps.googleusercontent.com';
 export const SYNC_FILE_NAME = 'shelby-capsule-sync.json';
 const SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.appdata';
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
@@ -18,19 +21,19 @@ export class GoogleError extends Error {
   }
 }
 
-/** Client ID injected at build time (Vercel env var), if any. */
-export function googleClientIdFromEnv() {
+/** Deployment-wide Client ID: build-time env var wins, else the built-in public one. */
+export function getDeploymentGoogleClientId() {
   try {
-    return String(import.meta.env?.VITE_GOOGLE_CLIENT_ID || '').trim();
+    return String(import.meta.env?.VITE_GOOGLE_CLIENT_ID || '').trim() || BUILT_IN_CLIENT_ID;
   } catch {
-    return '';
+    return BUILT_IN_CLIENT_ID;
   }
 }
 
-/** Build-time env var wins; otherwise a Client ID saved in this browser. */
+/** Deployment Client ID wins; otherwise a Client ID saved in this browser. */
 export function getGoogleClientId() {
-  const fromEnv = googleClientIdFromEnv();
-  if (fromEnv) return fromEnv;
+  const fromDeployment = getDeploymentGoogleClientId();
+  if (fromDeployment) return fromDeployment;
   try {
     return String(localStorage.getItem(CLIENT_KEY) || '').trim();
   } catch {

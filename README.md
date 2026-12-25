@@ -16,8 +16,9 @@ one capsule   / 48 MiB    →  50 MiB billed    →  save 3.0 GiB of your free t
 ```
 
 Everything runs in the browser. There is no backend, no database and no environment variable required — it is
-a static Vite site, built to live on Vercel. Google sign-in and Drive backup are optional and off by default; if
-you want them, one `VITE_GOOGLE_CLIENT_ID` (your own free Google OAuth client) turns them on.
+a static Vite site, built to live on Vercel. Google sign-in and Drive backup are optional and off by default; the
+live site ships a public OAuth Client ID so visitors get a one-click **Continue with Google** button, and forks on
+another domain can override it with `VITE_GOOGLE_CLIENT_ID`.
 
 ---
 
@@ -143,17 +144,20 @@ Get credentials from the [Shelby console](https://console.shelby.xyz): create an
 paste the bucket name, Access Key ID (`SHLB…`) and Secret Access Key (`shelby_…`) into the connect screen (or use
 the in-app guide's paste box). Each key only reaches the bucket it was created for.
 
-**Optional: enable Google sign-in + Drive backup**
+**Optional: Google sign-in + Drive backup**
+
+The repo ships a public OAuth web Client ID registered for `https://shelby-beta.vercel.app` (a Client ID is an
+identifier, not a secret — never ship the Client Secret). Visitors just click **Continue with Google**; nothing to
+configure. To host on another domain:
 
 1. In [Google Cloud → Credentials](https://console.cloud.google.com/apis/credentials), configure the OAuth consent
    screen and create an **OAuth client ID** of type *Web application*.
 2. Add your origins under **Authorized JavaScript origins** (e.g. `https://<your-app>.vercel.app`, plus
    `http://localhost:5173` if you develop locally). No redirect URI is needed.
 3. Enable the **Google Drive API** for the project.
-4. Either set `VITE_GOOGLE_CLIENT_ID` in Vercel's environment variables before building, or paste the Client ID
-   into the in-app **Account** menu (it is kept in that browser's `localStorage`). The env var wins when present.
+4. Set `VITE_GOOGLE_CLIENT_ID` in Vercel's environment variables before building — it overrides the built-in ID.
+   If you remove the built-in constant, the Account menu falls back to asking for a Client ID pasted in the browser.
 
-Without a Client ID the Account menu simply explains how to add one; every non-Google feature works the same.
 Signed-in sessions last about an hour (token flow, no refresh token); you sign in again to resume backup.
 
 ## Known limits (by design of the gateway, mirrored honestly in the UI)
