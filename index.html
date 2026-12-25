@@ -2,21 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shelby Upload Tool</title>
-    <!-- Buffer and require polyfill for browser compatibility -->
-    <script>
-      // Define require function for browser compatibility
-      window.require = window.require || function(module) {
-        if (module === 'buffer') {
-          return {
-            Buffer: window.Buffer
-          };
-        }
-        throw new Error('Module not found: ' + module);
-      };
-    </script>
+    <meta name="theme-color" content="#060912" />
+    <meta name="description" content="Shelby Capsule — pack tiny files into one sealed capsule, stop paying the 10 MiB object minimum, and share zero-knowledge links on the Shelby S3 Gateway." />
+    <meta property="og:title" content="Shelby Capsule" />
+    <meta property="og:description" content="Sealed, budget-aware data shipping for the Shelby S3 Gateway. Keys never leave your browser." />
+    <title>Shelby Capsule — sealed data shipping for Shelby</title>
   </head>
   <body>
     <div id="root"></div>

@@ -1,55 +1,23 @@
 {
-  "name": "shelby-upload-tool",
+  "name": "shelby-capsule",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "description": "Sealed, budget-aware data capsules for the Shelby S3 Gateway. Pack tiny files into one encrypted capsule, save free-tier quota, share zero-knowledge links.",
   "scripts": {
     "dev": "vite",
-    "build": "node fix-sdk.js && vite build && node fix-dist.js",
-    "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
+    "build": "vite build",
     "preview": "vite preview",
-    "postinstall": "node fix-sdk.js"
+    "test": "node --test tests/capsule.test.mjs tests/parseKey.test.mjs tests/syncMerge.test.mjs"
   },
   "dependencies": {
-    "@aptos-labs/derived-wallet-solana": "^0.12.0",
-    "@aptos-labs/ts-sdk": "^5.2.1",
-    "@aptos-labs/wallet-adapter-core": "^8.2.0",
-    "@aptos-labs/wallet-adapter-react": "^8.2.1",
-    "@shelby-protocol/react": "^0.0.5",
-    "@shelby-protocol/sdk": "^0.0.9",
-    "@shelby-protocol/solana-kit": "^0.2.0",
-    "@solana/client": "^1.7.0",
-    "@solana/react-hooks": "^1.4.1",
-    "@solana/sysvars": "^6.1.0",
-    "@solana/wallet-adapter-base": "^0.9.23",
-    "@solana/wallet-adapter-react": "^0.15.35",
-    "@solana/wallet-adapter-react-ui": "^0.9.35",
-    "@solana/wallet-adapter-wallets": "^0.19.32",
-    "@solana/web3.js": "^1.95.3",
-    "@tanstack/react-query": "^5.90.21",
-    "@telegram-apps/bridge": "^2.11.0",
-    "@types/node": "^25.2.3",
-    "@wallet-standard/core": "^1.1.1",
-    "@wallet-standard/react": "^1.0.1",
-    "buffer": "^6.0.3",
-    "filesize": "^11.0.13",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^7.13.0",
-    "vite-plugin-node-polyfills": "^0.25.0"
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@aws-sdk/s3-request-presigner": "^3.1197.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/react": "^18.2.43",
-    "@types/react-dom": "^18.2.17",
-    "@vitejs/plugin-react": "^4.2.1",
-    "autoprefixer": "^10.4.16",
-    "dotenv": "^17.2.2",
-    "eslint": "^8.55.0",
-    "eslint-plugin-react": "^7.33.2",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "eslint-plugin-react-refresh": "^0.4.5",
-    "postcss": "^8.4.31",
-    "tailwindcss": "^3.4.0",
-    "vite": "^5.0.8"
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
   }
 }

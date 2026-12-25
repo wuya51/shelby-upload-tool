@@ -1,438 +1,169 @@
-# Shelby File Upload Tool
+# Shelby Capsule
 
-## Project Overview
+**Sealed, budget-aware data shipping for the [Shelby S3 Gateway](https://docs.shelby.xyz/tools/s3-gateway).**
 
-Shelby File Upload Tool is a file upload application developed based on React and Shelby Protocol SDK, designed to upload files to the Shelby network. This application addresses various issues encountered when using Shelby SDK in Vite + React projects, particularly WebAssembly compilation errors and blob commitment handling problems.
+Shelby meters every object — and every multipart part — at a **10 MiB minimum**, and the free tier gives you
+**10 GiB of storage and 10 GiB of egress per month**. Upload a folder of 300 small files and you have burned
+**3 GiB** of quota on maybe 45 MiB of real data. The official console is a great generic S3 browser; it will not
+stop that from happening.
 
-### Core Features
+Shelby Capsule is a different tool. It packs many files into **one sealed object**, shows you the bill *before*
+you upload, and hands you a **zero-knowledge link** that opens in any browser — no account, no install, no server.
 
-- Upload files to Shelby network
-- Generate real Blob Merkle Root
-- Support multiple wallet connections (Petra, OKX Wallet, Phantom, Solflare, etc.)
-- Display wallet connection status and network information
-- View uploaded Blob files list
-- Support both Aptos and Solana wallets
-
-## Technology Stack
-
-- **Frontend Framework**: React 18+
-- **Build Tool**: Vite 5.x
-- **Blockchain Interaction**: Aptos SDK, Solana Web3.js
-- **File Storage**: Shelby Protocol SDK
-- **Routing Management**: React Router
-- **Wallet Connection**: Aptos Wallet Adapter, Solana Wallet Adapter
-- **WebAssembly**: Used for generating Blob Merkle Root
-
-## Installation and Setup
-
-### 1. Clone the Project
-
-```bash
-git clone <repository-url>
-cd shelby
+```
+312 files / 48 MiB loose  →  3.1 GiB billed   (312 × 10 MiB minimum)
+one capsule   / 48 MiB    →  50 MiB billed    →  save 3.0 GiB of your free tier
 ```
 
-### 2. Install Dependencies
+Everything runs in the browser. There is no backend, no database and no environment variable required — it is
+a static Vite site, built to live on Vercel. Google sign-in and Drive backup are optional and off by default; if
+you want them, one `VITE_GOOGLE_CLIENT_ID` (your own free Google OAuth client) turns them on.
+
+---
+
+## What you can do
+
+- **Vault** — connect with a bucket-scoped Shelby access key, then list objects with real size vs. billed size,
+  search, presigned download, delete, and a free-tier meter with a *rounding overhead* readout.
+- **Create-key guide** — a step-by-step path through the Shelby console (Google login → bucket → Access keys),
+  plus a paste box that pulls the `SHLB…` ID, `shelby_…` secret and optional bucket out of console notes, `.env`,
+  rclone config, JSON or boto3 snippets and fills the form for you.
+- **Saved connections** — *Remember on this device* stores a connection; the connect screen then offers one-click
+  reconnect (and forget) instead of re-pasting keys.
+- **Optional Google sign-in + Drive backup** — sign in with Google to identify yourself, then switch on backup to
+  sync saved connections and capsule link keys through `shelby-capsule-sync.json` in your own Google Drive
+  `appDataFolder`. Nothing is uploaded until you flip the switch; the app has no backend that ever sees the data.
+  The console still creates your Shelby keys — no third-party app can do that for you.
+- **Capsule builder** — drag files or whole folders, watch the live billing preview (loose vs. one capsule, share
+  of the 10 GiB plan), pick a protection mode and seal + upload.
+  - **Link key** *(recommended)* — AES-256-GCM with a random 256-bit key embedded in the share link's `#fragment`.
+  - **Passphrase** — key derived from your passphrase with PBKDF2-SHA256 (600,000 rounds).
+  - **Open capsule** — no encryption, for data that is already public.
+- **Zero-knowledge sharing** — the recipient opens a single link. The signed download URL and the decryption key
+  live after `#`, which browsers never send to a server. The capsule is downloaded, decrypted and verified locally.
+- **Integrity** — every file is SHA-256 hashed into the manifest before upload; the viewer re-hashes the decrypted
+  files and reports `SHA-256 manifest verified · n/n files intact`.
+- **Self-contained viewer** — opens sealed or open capsules, prompts for a missing key/passphrase, verifies
+  integrity and lets the recipient download individual files.
+
+## How the capsule works (`.sbcap`)
+
+```
+offset  size  field
+0       6     magic "SBCAP1"
+6       1     flags      bit 0 = encrypted
+7       1     mode       0 open · 1 link key · 2 passphrase
+8       16    salt       PBKDF2 salt (passphrase mode)
+24      8     noncePrefix
+32      4     iterations PBKDF2 rounds (passphrase mode)
+36      4     reserved
+40      ...   payload
+```
+
+- **Open**: `[u32 manifestLen][manifest JSON][file bytes…]`, files concatenated in manifest order.
+- **Encrypted**: the same layout is split into **4 MiB chunks**, each sealed with AES-256-GCM using
+  `nonce = noncePrefix || chunkIndex`, `AAD = "SBCAP1:<chunkIndex>"`, and a 16-byte tag. The manifest is encrypted
+  with the files, so file names, MIME types, hashes and the capsule name never appear in ciphertext.
+- **Manifest**: `{ format, v, name, createdAt, encrypted, files: [{ path, size, mime, sha256 }] }`.
+- **Transport** — direct SigV4 requests from the browser to `https://s3.beta.shelby.xyz` (region `default`,
+  path-style). The gateway supports CORS for signed browser requests. Single `PutObject` up to 20 MiB, multipart
+  above that with parts of at least 10 MiB. The gateway does not support presigned uploads, so uploads are signed
+  in-browser instead.
+- **Sharing** — links embed a presigned `GetObject` URL (max 7 days, the Shelby limit) plus the key/passphrase
+  flag after `#`. Only the link expires; the capsule stays in the bucket and you can re-issue a link from the vault.
+
+## Security model
+
+- Credentials and remembered capsule keys stay in this browser (`sessionStorage` by default, `localStorage` if
+  you tick *Remember on this device* and for the key vault). Nothing is sent anywhere except signed requests to
+  the endpoint you configure.
+- Passphrases are never stored, only used to derive the key in memory.
+- Encryption requires a secure context (`https://` or `localhost`) because it uses WebCrypto.
+- A share link is a bearer capability for its lifetime (≤ 7 days). Treat it like a password — the key is inside it.
+- Clearing site data forgets saved keys. Key-sealed capsules can then only be reopened with their original link;
+  passphrase capsules can always be reopened with the passphrase.
+- **Google sign-in** uses Google Identity Services token flow, requests `openid email profile` plus
+  `drive.appdata`, and keeps the short-lived access token in `sessionStorage` only (gone when the tab closes;
+  revoked on sign-out). The app never sees a client secret and has no backend.
+- **Drive backup is opt-in.** Until you switch it on, nothing leaves the browser. Once on, only the JSON file
+  `shelby-capsule-sync.json` in the signed-in user's private Drive app folder is written; it contains saved
+  connections (including their secret access keys) and capsule link keys, so enable it only on a Google account
+  you trust. Turning the switch off pauses syncing and leaves the file alone; *Delete the Drive backup file…*
+  removes it. Your Google Drive is the only third party involved — our hosting only serves static files.
+- Saved connections are a union across devices (newest entry wins per bucket + key ID); deleting one locally
+  rewrites the Drive file, so removals propagate to other devices on their next sync.
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| UI | React 19, hand-written CSS (no UI kit) |
+| Build | Vite 8, static output in `dist/` |
+| Crypto | WebCrypto — AES-256-GCM, PBKDF2-SHA256, plus a small incremental SHA-256 implementation |
+| S3 | `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner`, lazy-loaded |
+| Google (optional) | Google Identity Services + Drive REST `appDataFolder`, plain `fetch`, no SDK |
+| Hosting | Vercel static — `vercel.json` sets headers and build settings, no functions needed |
+
+```
+src/
+  App.jsx               hash routing (#/, #/new, #/c?…), header with Account menu, toasts
+  views/Home.jsx        connect screen (saved connections, guide) + vault
+  views/Builder.jsx     pack / seal / upload / share
+  views/Viewer.jsx      recipient: fetch, unlock, verify, download
+  components/           AccountMenu (Google + Drive backup), KeyGuide, SharePanel, icons
+  lib/capsule.js        .sbcap container, AES-GCM, billing helpers
+  lib/sha256.js         incremental SHA-256
+  lib/s3.js             Shelby S3 gateway wrapper + error messages
+  lib/share.js          expiry options, zero-knowledge link builder
+  lib/storage.js        connection, saved connections, key vault, Google session, sync flag
+  lib/google.js         Google sign-in + Drive app-folder read/write/delete
+  lib/sync.js           pull-merge-push orchestration, debounced push, status
+  lib/syncMerge.js      pure snapshot merge (union, newest wins)
+  lib/parseKey.js       pulls SHLB… / shelby_… / bucket out of pasted text
+tests/                  capsule, syncMerge, parseKey unit tests
+```
+
+## Run it locally
 
 ```bash
 npm install
+npm run dev      # Vite dev server
+npm test         # node --test capsule + syncMerge + parseKey tests
+npm run build    # production build in dist/
 ```
 
-### 3. Configure Environment Variables
-
-Create a `.env` file and configure the following environment variables:
-
-```env
-# Shelby Network Configuration
-VITE_SHELBY_NETWORK_NAME=shelbynet
-VITE_SHELBY_FULLNODE=https://api.shelbynet.shelby.xyz/v1
-VITE_SHELBY_API_URL=https://api.shelbynet.shelby.xyz
-
-# API Credentials
-VITE_SHELBY_API_KEY=<your-api-key>
-VITE_SHELBY_BEARER_TOKEN=<your-bearer-token>
-
-# Smart Contract Address
-VITE_SHELBY_MODULE_ADDRESS=0x85fdb9a176ab8ef1d9d9c1b60d60b3924f0800ac1de1cc2085fb0b8bb4988e6a
-```
-
-## Environment Variable Configuration
-
-All client-side environment variables must use the `VITE_` prefix to ensure Vite can process them correctly. Server-side environment variables can use the `SHELBY_` prefix.
-
-### Important Environment Variables
-
-- **VITE_SHELBY_API_KEY**: Shelby API key for interacting with the Shelby network
-- **VITE_SHELBY_BEARER_TOKEN**: Bearer token for authenticating API requests
-- **VITE_SHELBY_MODULE_ADDRESS**: Blob metadata smart contract address
-- **VITE_SHELBY_FULLNODE**: Shelby network fullnode URL
-
-## Feature Description
-
-### Upload Process
-
-1. **Prepare Upload**: Select a file, set Blob name and expiration time
-2. **Generate Blob Merkle Root**: Use Shelby SDK to generate the file's Merkle Root
-3. **Submit Transaction**: Submit a transaction to register the Blob to the blockchain
-4. **Wait for Transaction Confirmation**: Wait for the transaction to complete on-chain
-5. **Upload File Data**: Use multipart upload to upload file data to the Shelby network
-
-**Aptos Wallet Upload Process**:
-1. Select file and prepare upload
-2. View upload details (file size, blob name, expiration time)
-3. Submit transaction and sign with Aptos wallet
-4. Wait for transaction confirmation
-
-**Solana Wallet Upload Process**:
-1. Select file and prepare upload
-2. Network warning modal appears (requires Solana Devnet)
-3. Choose to cancel or confirm upload
-4. Sign transaction with Solana wallet
-5. Upload file directly using Shelby Protocol SDK
-
-### Wallet Connection
-
-- Support multiple wallet connection methods, including Petra, OKX Wallet, Phantom, Solflare, etc.
-- Display wallet truncated address and network status
-- Support both Aptos and Solana wallets
-- Solana wallet network warning modal (requires Solana Devnet)
-
-### Blob Management
-
-- View uploaded Blob files list
-- Display detailed information about Blob files
-
-## Issues Encountered and Their Solutions
-
-### 1. WebAssembly Compilation Error
-
-**Problem**:
-```
-WebAssembly.compile(): expected magic word 00 61 73 6d, found 3c 21 64 6f @+0
-```
-
-**Cause**:
-When Vite dependency optimizer processes the SDK, it cannot correctly resolve nested WASM dependencies, returning HTML instead of WASM files.
-
-**Solution**:
-- Use dynamic import for `ShelbyClient`
-- Disable Vite dependency optimizer for `@shelby-protocol/sdk`
-- Configure Vite to correctly handle WASM files
-
-**Code Example**:
-```javascript
-// Dynamically import ShelbyClient
-const { ShelbyClient } = await import("@shelby-protocol/sdk/browser");
-```
-
-### 2. Invalid Blob Commitment Length Error
-
-**Problem**:
-```
-Simulation error: The blob commitment length is invalid (must be exactly 32 bytes)
-```
-
-**Cause**:
-The blob commitment format passed to the smart contract is incorrect, requiring a 32-byte array format.
-
-**Solution**:
-- Convert hex format blob_merkle_root to 32-byte Uint8Array
-- Ensure the conversion process correctly handles hex strings
-
-**Code Example**:
-```javascript
-// Convert hex format blob_merkle_root to 32-byte Uint8Array
-const blobMerkleRootHex = blobCommitments.blob_merkle_root;
-const cleanHex = blobMerkleRootHex.startsWith('0x') ? blobMerkleRootHex.slice(2) : blobMerkleRootHex;
-
-// Ensure length is 64 characters (32 bytes)
-if (cleanHex.length !== 64) {
-  throw new Error(`Invalid blob_merkle_root length: expected 64 hex characters, got ${cleanHex.length}`);
-}
-
-// Convert to Uint8Array
-const blobMerkleRootBytes = new Uint8Array(32);
-for (let i = 0; i < 32; i++) {
-  blobMerkleRootBytes[i] = parseInt(cleanHex.substring(i * 2, i * 2 + 2), 16);
-}
-
-// Use correct format when building transaction payload
-const transactionPayload = {
-  sender: currentUploadData.parsedAddress,
-  data: {
-    function: `${currentUploadData.moduleAddress}::blob_metadata::register_multiple_blobs`,
-    functionArguments: [
-      [currentUploadData.uniqueBlobName],
-      currentUploadData.expirationMicros.toString(),
-      [Array.from(blobMerkleRootBytes)], // Use 32-byte array format
-      ["1"],
-      [currentUploadData.fileSize.toString()],
-      "0",
-      "0"
-    ]
-  }
-};
-```
-
-### 3. Multipart Upload Failure
-
-**Problem**:
-```
-Failed to complete multipart upload! status: 400, body: {"error":"Bad Request"}
-```
-
-**Cause**:
-- Using incorrect API path
-- Incorrect authentication token format
-
-**Solution**:
-- Use correct API path with `/shelby/v1/` prefix
-- Use Bearer token instead of API key for authentication
-
-**Code Example**:
-```javascript
-// Build complete request URL
-const startUrl = new URL("/shelby/v1/multipart-uploads", baseUrl).toString();
-
-// Use Bearer token for authentication
-const startResponse = await fetch(startUrl, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "Authorization": `Bearer ${SHELBY_BEARER_TOKEN}`
-  },
-  body: JSON.stringify({
-    rawAccount: account.toString(),
-    rawBlobName: blobName,
-    rawPartSize: partSize
-  })
-});
-```
-
-### 4. Transaction Verification Failure
-
-**Problem**:
-```
-Transaction verification failed: undefined
-```
-
-**Cause**:
-Error object has no `message` property, or is a string-type error.
-
-**Solution**:
-- Improve error handling logic to handle string errors and object errors
-- Provide more detailed error information
-
-**Code Example**:
-```javascript
-// Handle string errors and object errors
-let errorMessage;
-if (typeof error === 'string') {
-  errorMessage = error;
-} else if (error instanceof Error && error.message) {
-  errorMessage = error.message;
-} else if (error.toString) {
-  errorMessage = error.toString();
-} else {
-  errorMessage = 'Unknown error';
-}
-
-showMessage('Transaction verification failed: ' + errorMessage, 'error');
-```
-
-### 5. Wallet Address Parsing Error
-
-**Problem**:
-```
-TypeError: account.address.slice is not a function
-```
-
-**Cause**:
-`account.address` may not be a string type, but other format address object.
-
-**Solution**:
-- Add `parseAddress` function to handle different address formats
-
-**Code Example**:
-```javascript
-const parseAddress = (address) => {
-  if (!address) return null;
-  if (typeof address === 'string') return address;
-  if (address.data && Array.isArray(address.data)) {
-    const hex = address.data.map(byte => byte.toString(16).padStart(2, '0')).join('');
-    return `0x${hex}`;
-  }
-  if (typeof address.toString === 'function') {
-    return address.toString();
-  }
-  return JSON.stringify(address);
-};
-```
-
-## Code Examples
-
-### Generate Blob Merkle Root
-
-```javascript
-// Generate real Blob Merkle Root
-const { ClayErasureCodingProvider, generateCommitments } = await import("@shelby-protocol/sdk/browser");
-
-const provider = await ClayErasureCodingProvider.create();
-const blobCommitments = await generateCommitments(provider, fileData);
-
-// Convert to 32-byte Uint8Array
-const blobMerkleRootHex = blobCommitments.blob_merkle_root;
-const cleanHex = blobMerkleRootHex.startsWith('0x') ? blobMerkleRootHex.slice(2) : blobMerkleRootHex;
-
-const blobMerkleRootBytes = new Uint8Array(32);
-for (let i = 0; i < 32; i++) {
-  blobMerkleRootBytes[i] = parseInt(cleanHex.substring(i * 2, i * 2 + 2), 16);
-}
-```
-
-### Wallet Connection
-
-```javascript
-// Connect wallet
-const handleConnect = async (walletName) => {
-  try {
-    await connect(walletName);
-    setShowConnectMenu(false);
-  } catch (error) {
-    console.error('Error connecting to wallet:', error);
-  }
-};
-
-// Display connection status
-{connected ? (
-  <div className="flex items-center space-x-2">
-    <div className="text-right">
-      <div className="text-xs text-gray-300 font-mono">
-        {parseAddress(account.address) ? `${parseAddress(account.address).slice(0, 6)}...${parseAddress(account.address).slice(-4)}` : 'Invalid Address'}
-      </div>
-      <div className="flex items-center justify-end text-xs">
-        <span className={`mr-1 ${network?.name === 'custom' ? 'text-green-400' : 'text-yellow-400'}`}>
-          {network?.name === 'custom' ? 'shelbynet' : network?.name || 'Unknown Network'}
-        </span>
-        <span className={`${network?.name === 'custom' ? 'text-green-400' : 'text-yellow-400'}`}>
-          {network?.name === 'custom' ? (
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-          ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" />
-            </svg>
-          )}
-        </span>
-      </div>
-    </div>
-    <button
-      onClick={disconnect}
-      className="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded text-sm"
-    >
-      Disconnect
-    </button>
-  </div>
-) : (
-  // Show connect button
-);
-```
-
-## Best Practices
-
-### 1. Use Dynamic Import for Shelby SDK
-
-In Vite + React projects, directly importing Shelby SDK can cause WebAssembly compilation errors. Therefore, it's recommended to use dynamic import:
-
-```javascript
-// Correct approach
-const { ShelbyClient } = await import("@shelby-protocol/sdk/browser");
-
-// Incorrect approach
-// import { ShelbyClient } from "@shelby-protocol/sdk/browser";
-```
-
-### 2. Configure Vite Correctly
-
-Add the following configuration to `vite.config.js` to ensure proper handling of WASM files:
-
-```javascript
-export default defineConfig({
-  optimizeDeps: {
-    include: ['buffer'],
-    exclude: ['@shelby-protocol/sdk'] // Disable dependency optimization for SDK
-  },
-  build: {
-    target: 'es2020', // Support WASM + BigInt
-    assetsInlineLimit: 0, // Don't inline .wasm as base64
-  },
-  // Configure WebAssembly loading
-  assetsInclude: ['**/*.wasm']
-});
-```
-
-### 3. Generate Real Blob Merkle Root
-
-Don't use empty commitments; instead, use Shelby SDK to generate real Blob Merkle Root:
-
-```javascript
-const { ClayErasureCodingProvider, generateCommitments } = await import("@shelby-protocol/sdk/browser");
-const provider = await ClayErasureCodingProvider.create();
-const blobCommitments = await generateCommitments(provider, fileData);
-```
-
-### 4. Handle Blob Commitment Format Correctly
-
-Ensure blob_merkle_root is converted to 32-byte Uint8Array format:
-
-```javascript
-const blobMerkleRootHex = blobCommitments.blob_merkle_root;
-const cleanHex = blobMerkleRootHex.startsWith('0x') ? blobMerkleRootHex.slice(2) : blobMerkleRootHex;
-
-const blobMerkleRootBytes = new Uint8Array(32);
-for (let i = 0; i < 32; i++) {
-  blobMerkleRootBytes[i] = parseInt(cleanHex.substring(i * 2, i * 2 + 2), 16);
-}
-```
-
-### 5. Use Correct API Path and Authentication
-
-Use API path with `/shelby/v1/` prefix and authenticate with Bearer token:
-
-```javascript
-const startUrl = new URL("/shelby/v1/multipart-uploads", baseUrl).toString();
-
-const startResponse = await fetch(startUrl, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "Authorization": `Bearer ${SHELBY_BEARER_TOKEN}`
-  },
-  // ...
-});
-```
-
-### 6. Improve Error Handling
-
-Provide more detailed error information and handle different types of errors:
-
-```javascript
-// Handle string errors and object errors
-let errorMessage;
-if (typeof error === 'string') {
-  errorMessage = error;
-} else if (error instanceof Error && error.message) {
-  errorMessage = error.message;
-} else if (error.toString) {
-  errorMessage = error.toString();
-} else {
-  errorMessage = 'Unknown error';
-}
-```
-
-## Summary
-
-Shelby File Upload Tool successfully addresses various issues encountered when using Shelby SDK in Vite + React projects, particularly WebAssembly compilation errors and blob commitment handling problems. With the guidance provided in this document, you should be able to correctly configure and use Shelby SDK to upload files to the Shelby network.
-
-If you encounter any other issues, please refer to Shelby Protocol's official documentation or submit an issue on GitHub.
+### Deploy on Vercel
+
+Import this repository in Vercel (framework preset **Vite**, build `npm run build`, output `dist/`), or run
+`vercel` from the repo root. `vercel.json` already pins the build, install command and `Referrer-Policy:
+no-referrer`. No serverless functions and no body-size limits to worry about — uploads go straight from the
+browser to Shelby.
+
+Get credentials from the [Shelby console](https://console.shelby.xyz): create an access key for your bucket and
+paste the bucket name, Access Key ID (`SHLB…`) and Secret Access Key (`shelby_…`) into the connect screen (or use
+the in-app guide's paste box). Each key only reaches the bucket it was created for.
+
+**Optional: enable Google sign-in + Drive backup**
+
+1. In [Google Cloud → Credentials](https://console.cloud.google.com/apis/credentials), configure the OAuth consent
+   screen and create an **OAuth client ID** of type *Web application*.
+2. Add your origins under **Authorized JavaScript origins** (e.g. `https://<your-app>.vercel.app`, plus
+   `http://localhost:5173` if you develop locally). No redirect URI is needed.
+3. Enable the **Google Drive API** for the project.
+4. Either set `VITE_GOOGLE_CLIENT_ID` in Vercel's environment variables before building, or paste the Client ID
+   into the in-app **Account** menu (it is kept in that browser's `localStorage`). The env var wins when present.
+
+Without a Client ID the Account menu simply explains how to add one; every non-Google feature works the same.
+Signed-in sessions last about an hour (token flow, no refresh token); you sign in again to resume backup.
+
+## Known limits (by design of the gateway, mirrored honestly in the UI)
+
+- Billing numbers are **estimates** using the documented 10 MiB object/part minimum and 10 GiB free tier; the
+  console remains the source of truth for your real usage. Zero-byte files are counted as 0 bytes.
+- No server-side copy, no versioning, no object metadata edits, objects never expire — Capsule doesn't fake them.
+- Deleting is per object (`DeleteObject`), since batch `DeleteObjects` is not available through the JS SDK.
+- The viewer decrypts a capsule in memory, which is comfortable up to a few hundred MiB per capsule in current
+  desktop browsers. The builder hashes and encrypts in 1–4 MiB slices, so memory stays bounded while building.
+- Presigned links last at most 7 days; after that, re-share from the vault.
+
+MIT licensed. Built for the Shelby S3 Gateway.
