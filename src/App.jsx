@@ -97,6 +97,10 @@ export default function App() {
       <footer className="foot">
         <span>Keys stay in your browser · no backend · built for the Shelby S3 Gateway</span>
         <span className="foot-right">AES-256-GCM · SHA-256 manifest · 10 MiB aware</span>
+        <span className="foot-links">
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/terms.html">Terms of Service</a>
+        </span>
       </footer>
 
       <div className="toast-stack" aria-live="polite">

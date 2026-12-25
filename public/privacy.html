@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Privacy Policy — Shelby Capsule</title>
-    <meta name="description" content="Privacy policy for Shelby Capsule, a browser-only capsule builder and viewer for the Shelby S3 Gateway." />
+    <meta name="description" content="Privacy Policy for Shelby Capsule, a browser-only capsule builder and viewer for the Shelby S3 Gateway." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
       :root { color-scheme: dark; }
@@ -13,22 +13,28 @@
         margin: 0; background: #060912; color: #dfe8f6;
         font: 16px/1.7 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       }
-      .page { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px; }
+      .page { max-width: 800px; margin: 0 auto; padding: 48px 24px 72px; }
       .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; margin-bottom: 36px; }
       .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: #0B1220; display: grid; place-items: center; border: 1px solid #24314a; }
       .brand-name { font-weight: 650; letter-spacing: -0.01em; }
       .brand-tag { margin-left: auto; color: #7f91ad; font-size: 13px; }
       h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 8px; color: #f3f7ff; }
-      .updated { color: #8193af; font-size: 14px; margin: 0 0 32px; }
-      h2 { font-size: 18px; line-height: 1.3; margin: 30px 0 8px; color: #f3f7ff; }
+      .updated { color: #8193af; font-size: 14px; margin: 0 0 28px; }
+      h2 { font-size: 19px; line-height: 1.3; margin: 34px 0 10px; color: #f3f7ff; }
+      h3 { font-size: 16px; margin: 22px 0 6px; color: #e6eefc; }
       p, li { color: #c6d3e6; }
       ul { padding-left: 22px; }
       li { margin-bottom: 8px; }
       a { color: #7CF5C8; text-decoration: none; border-bottom: 1px solid rgba(124, 245, 200, 0.35); }
       a:hover { border-bottom-color: currentColor; }
       code { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #111a2b; border: 1px solid #22304a; border-radius: 6px; padding: 1px 6px; color: #d9e6f8; }
-      .callout { margin: 24px 0; padding: 16px 18px; border: 1px solid #24314a; background: #0b1322; border-radius: 14px; }
+      .callout { margin: 22px 0; padding: 16px 18px; border: 1px solid #24314a; background: #0b1322; border-radius: 14px; }
       .callout p { margin: 0; }
+      .callout strong { color: #f3f7ff; }
+      table { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 14.5px; }
+      th, td { text-align: left; vertical-align: top; padding: 9px 10px; border: 1px solid #1f2c44; color: #c6d3e6; }
+      th { background: #0c1424; color: #e9f1ff; font-weight: 600; }
+      .table-scroll { overflow-x: auto; }
       footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #1b2840; display: flex; flex-wrap: wrap; gap: 14px 24px; color: #8193af; font-size: 14px; }
       footer a { color: #b9c8de; border-bottom-color: #354663; }
       @media (max-width: 520px) { .brand-tag { display: none; } .page { padding: 32px 18px 56px; } }
@@ -45,35 +51,108 @@
       </a>
 
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated: December 25, 2026</p>
+      <p class="updated">Effective date: December 25, 2026 · Last updated: December 25, 2026</p>
 
       <div class="callout">
-        <p>Shelby Capsule is a static, browser-only application. It has no backend of its own, no accounts, no analytics and no advertising. Your keys and files are handled in your browser and sent only to the services you choose to use.</p>
+        <p><strong>Summary:</strong> Shelby Capsule is a free, browser-only web application. It has no account system on our servers, no backend, no analytics, no tracking cookies and no advertising. The access keys, capsule keys and Google sign-in token you use are kept in your own browser. Files and backup data go only to the third-party services you choose: the Shelby S3 Gateway and, if you turn it on, your own Google Drive.</p>
       </div>
 
-      <h2>What is stored in your browser</h2>
+      <h2>1. Who we are and what this policy covers</h2>
+      <p>This Privacy Policy explains how <b>Shelby Capsule</b> ("Shelby Capsule", "the app", "we", "us") handles information when you visit <a href="https://shelby-beta.vercel.app/">https://shelby-beta.vercel.app</a> or use its pages and features. Shelby Capsule is an independent developer tool built for the Shelby S3 Gateway. It is not operated by, endorsed by, or affiliated with Shelby or Google.</p>
+      <p>Questions or privacy requests: <a href="mailto:wuya51@gmail.com">wuya51@gmail.com</a>.</p>
+
+      <h2>2. Information stored in your browser (not sent to us)</h2>
+      <p>Shelby Capsule runs entirely in your browser and has no server of its own. The following information is stored locally on your device using browser <code>sessionStorage</code> or <code>localStorage</code>, and is never transmitted to us:</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Where and when it is stored</th><th>Why</th><th>How long</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Bucket name, endpoint, region, S3 access key ID and secret access key</td>
+              <td><code>sessionStorage</code> by default; <code>localStorage</code> only if you tick “Remember on this device” or use a saved connection</td>
+              <td>To connect to your Shelby bucket and sign S3 requests locally</td>
+              <td>Until you click Disconnect, close the tab (session only), forget the saved connection, or clear site data</td>
+            </tr>
+            <tr>
+              <td>Capsule link keys (only for capsules sealed in link-key mode)</td>
+              <td><code>localStorage</code> key vault in this browser</td>
+              <td>To open or re-share capsules you created earlier from this device</td>
+              <td>Until you delete the item, Disconnect, or clear site data. Passphrase-protected capsules are never stored.</td>
+            </tr>
+            <tr>
+              <td>Google sign-in session: OAuth access token, email address, display name and profile picture URL</td>
+              <td><code>sessionStorage</code>, only if you choose to sign in</td>
+              <td>To show which Google account is signed in and to call Google Drive API on your behalf while Drive backup is on</td>
+              <td>Until the token expires (about one hour), you click Sign out, or the tab is closed</td>
+            </tr>
+            <tr>
+              <td>Drive backup preference (on/off)</td>
+              <td><code>localStorage</code></td>
+              <td>To remember whether you enabled optional Drive backup</td>
+              <td>Until you turn it off or clear site data</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>We do not collect names, email addresses, payment information, or any other personal information on our own behalf. We do not use cookies for tracking, analytics, or advertising, and we do not embed third-party analytics, social plugins, or ad networks.</p>
+
+      <h2>3. Google user data (optional Google sign-in and Drive backup)</h2>
+      <p>Google sign-in and Drive backup are entirely optional. You can use every core feature of Shelby Capsule without signing in to Google. Nothing is uploaded to Google Drive unless you sign in and explicitly switch on “Back up to Google Drive”.</p>
+      <h3>3.1 Google OAuth scopes we request and why</h3>
       <ul>
-        <li><b>S3 connection details</b> (bucket, access key ID, secret access key): kept in <code>sessionStorage</code> while you use the tab, or in <code>localStorage</code> if you choose <em>Remember on this device</em> or save connections.</li>
-        <li><b>Capsule link keys</b>: a key embedded in a capsule's share link is kept only when you choose to save it to the on-device key vault so you can re-share later. Passphrase-protected capsules are never stored.</li>
-        <li><b>Google sign-in session</b>: if you voluntarily sign in with Google, a short-lived access token is kept in <code>sessionStorage</code> (about one hour) and can be cleared any time with <em>Sign out</em>.</li>
-        <li><b>Preferences</b>: whether Drive backup is switched on.</li>
+        <li><code>openid</code>, <code>email</code>, <code>profile</code> — to identify which Google account is signed in and display your email, name, and avatar in the Account menu and key-creation guide.</li>
+        <li><code>https://www.googleapis.com/auth/drive.appdata</code> — to read, create, update and delete a single backup file named <code>shelby-capsule-sync.json</code> in the hidden, app-specific <code>appDataFolder</code> of your Google Drive. This scope does not give access to any other files in your Drive, and this app never lists or opens other Drive files.</li>
       </ul>
-      <p>You can clear all of it by signing out, disconnecting, or clearing site data in your browser.</p>
-
-      <h2>What is sent to third parties</h2>
+      <h3>3.2 What we do with Google user data</h3>
       <ul>
-        <li><b>Shelby S3 Gateway</b> (<code>s3.beta.shelby.xyz</code>): files you upload, plus the list/delete/read requests you trigger. Requests are signed with your Shelby access key, which is sent only to the gateway.</li>
-        <li><b>Google</b> (optional): Google Identity Services authenticates you and returns an access token. Only when you turn on Drive backup does the app read and write <code>shelby-capsule-sync.json</code> in your private Google Drive <code>appDataFolder</code>. We never receive your Google token or your Drive data.</li>
-        <li><b>Capsule recipients</b>: a share link points directly at a presigned URL on the Shelby gateway. The decryption key lives after the <code>#</code> in the link; browsers do not send that fragment over HTTP, so it stays out of server logs.</li>
-        <li><b>Hosting</b>: the site is served as static files by Vercel, which may process standard access logs under <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noreferrer">Vercel's privacy policy</a>.</li>
+        <li><b>Purpose:</b> We use Google user data only to provide the user-facing features you request: showing your signed-in identity, and (when you enable it) syncing your saved Shelby connections and capsule link keys through the one backup file in your own Drive.</li>
+        <li><b>No server-side collection:</b> The Google access token and Drive file contents stay in your browser and are sent directly from your browser to Google APIs over HTTPS. We have no backend and never receive, view, or store your Google data.</li>
+        <li><b>No sale or advertising:</b> We do not sell, rent, trade, or transfer Google user data to advertisers, data brokers, or any other third party. We do not use Google user data for advertising or profiling.</li>
+        <li><b>No AI/ML use:</b> We do not use Google user data to train, build, or improve any artificial intelligence or machine learning model. We do not use Google APIs or Google user data to generate, alter, or distribute intimate imagery or non-consensual intimate content (AI NCI).</li>
+        <li><b>No human reading:</b> No one at Shelby Capsule reads your Google user data; we cannot access it.</li>
+        <li><b>No credit decisions:</b> We do not use Google user data for creditworthiness, lending, or eligibility determinations.</li>
+        <li><b>Google API Services User Data Policy:</b> Shelby Capsule's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
       </ul>
-      <p>We do not sell, rent, or share personal data. We do not use tracking cookies.</p>
+      <h3>3.3 How to delete or revoke Google data</h3>
+      <ul>
+        <li><b>Delete the Drive backup:</b> Open the Account menu, switch Drive backup off, then choose “Delete the Drive backup file…”. This permanently deletes <code>shelby-capsule-sync.json</code> from your Drive app folder.</li>
+        <li><b>Sign out locally:</b> Click “Sign out” in the Account menu. This clears the Google token from your browser and revokes it with Google.</li>
+        <li><b>Revoke app access:</b> Visit <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">myaccount.google.com/permissions</a> and remove access for Shelby Capsule. You may also delete the backup file above first to remove the synced data from Drive.</li>
+        <li><b>Delete local data:</b> Disconnect, forget saved connections, delete vault items, or clear site data for this site in your browser settings.</li>
+      </ul>
 
-      <h2>Children</h2>
-      <p>The service is a developer tool and is not directed to children under 13 (or the local age of digital consent).</p>
+      <h2>4. Third-party services and sharing</h2>
+      <ul>
+        <li><b>Shelby S3 Gateway</b> (<code>s3.beta.shelby.xyz</code>): When you connect a bucket or upload, list, download, delete or share objects, your browser sends signed requests containing your Shelby access key ID, a signature derived from your secret access key, and the files you choose. This is required to provide the feature. Shelby processes that data under its own terms and privacy practices.</li>
+        <li><b>Google</b>: When you use optional sign-in or Drive backup, your browser communicates directly with Google Identity Services and Google Drive API as described in Section 3. Google processes that data under Google's Privacy Policy and Terms of Service.</li>
+        <li><b>Vercel</b>: The static files of this site are hosted on Vercel. Like any web host, Vercel may process standard technical logs such as IP address, user agent, requested URL and timestamps to deliver and secure the site. See <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noreferrer">Vercel's Privacy Policy</a>.</li>
+        <li><b>Recipients of share links</b>: A share link points directly to a presigned URL on the Shelby gateway. Any decryption key in the link is placed after the <code>#</code> fragment, which browsers do not send over the network; the recipient's browser fetches the capsule and decrypts it locally. Anyone who receives the complete link (including the fragment) can open that capsule, so share links only with people you trust.</li>
+        <li><b>Legal requirements</b>: We hold no server-side user data to disclose. We may update these terms or this policy if required by law, but we cannot hand over data we do not have.</li>
+      </ul>
+      <p>We do not share personal information with any other categories of third parties.</p>
 
-      <h2>Changes and contact</h2>
-      <p>Any changes to this policy will be posted on this page with a new date. Questions or requests can be sent to <a href="mailto:wuya51@gmail.com">wuya51@gmail.com</a>.</p>
+      <h2>5. Security</h2>
+      <p>Capsules are encrypted in your browser with AES-256-GCM in key or passphrase modes before upload; keys remain on your device or in the share link fragment. All network requests use HTTPS. However, no method of electronic transmission or storage is completely secure. You are responsible for keeping your device, browser profile, Shelby access keys, passphrase and share links safe, and for remembering that anyone with a complete share link can decrypt that capsule.</p>
+
+      <h2>6. Data retention and deletion</h2>
+      <p>We do not retain any personal data on servers we operate because we do not operate servers that store it. Local browser data remains until you delete it as described in Sections 2 and 3.3. The optional Drive backup file remains in your own Google Drive until you delete it in the Account menu or remove it in Drive; revoking OAuth access does not by itself delete files already in your app folder, so delete the backup first if you want it gone.</p>
+
+      <h2>7. International users</h2>
+      <p>Your data is stored on your device and sent only to the third-party services you use (Shelby, Google, and Vercel's static hosting). Those providers may process data in countries other than your own. We do not operate servers or databases that transfer your data internationally.</p>
+
+      <h2>8. Children's privacy</h2>
+      <p>Shelby Capsule is a developer utility not directed to children under 13 years of age (or the minimum age of digital consent in your country). We do not knowingly collect personal information from children. If you believe a child has used the app in a way that raises concerns, contact us and we will help you remove local or Drive data.</p>
+
+      <h2>9. Your choices and rights</h2>
+      <p>Because we do not hold personal data on our servers, you exercise control directly: use the in-app controls described above, manage your Google account permissions, manage saved connections and vault entries, and clear site data in your browser. Depending on your jurisdiction you may also have rights to access, correct, delete, or object to processing of personal data; contact <a href="mailto:wuya51@gmail.com">wuya51@gmail.com</a> and we will respond as required by applicable law.</p>
+
+      <h2>10. Changes to this policy</h2>
+      <p>We may update this Privacy Policy from time to time. The updated version will be posted on this page with a new “Last updated” date. Material changes will be reflected prominently on this page before they take effect. Your continued use of Shelby Capsule after an update means you accept the revised policy.</p>
+
+      <h2>11. Contact</h2>
+      <p>For any questions about this Privacy Policy, Google user data, or privacy requests, contact the developer at <a href="mailto:wuya51@gmail.com">wuya51@gmail.com</a>.</p>
 
       <footer>
         <a href="/">← Back to Shelby Capsule</a>

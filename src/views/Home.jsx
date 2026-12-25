@@ -165,7 +165,7 @@ function ConnectView({ onConnected, notify }) {
         <div className="hero-copy">
           <span className="eyebrow">
             <span className="dot" />
-            Shelby S3 Gateway · zero backend
+            Shelby Capsule · Shelby S3 Gateway
           </span>
           <h1>
             Ship tiny files as one <span className="grad-mint">sealed capsule.</span>
@@ -173,7 +173,7 @@ function ConnectView({ onConnected, notify }) {
           <p className="lede">
             Shelby meters every object at a 10 MiB minimum — so a folder of small files quietly drains your free tier.
             Capsule packs them into a single object, seals it with AES-256-GCM, and hands you a zero-knowledge link
-            that opens in any browser.
+            that opens in any browser. No account is needed — Google sign-in is optional and only for Drive backup.
           </p>
 
           <div className="hero-stats">

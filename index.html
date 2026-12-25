@@ -5,13 +5,101 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#060912" />
-    <meta name="description" content="Shelby Capsule — pack tiny files into one sealed capsule, stop paying the 10 MiB object minimum, and share zero-knowledge links on the Shelby S3 Gateway." />
+    <meta name="description" content="Shelby Capsule is a free browser-based tool that packs small files into one encrypted capsule for the Shelby S3 Gateway, avoids the 10 MiB object minimum, and creates zero-knowledge share links." />
     <meta property="og:title" content="Shelby Capsule" />
+    <meta property="og:site_name" content="Shelby Capsule" />
     <meta property="og:description" content="Sealed, budget-aware data shipping for the Shelby S3 Gateway. Keys never leave your browser." />
-    <title>Shelby Capsule — sealed data shipping for Shelby</title>
+    <title>Shelby Capsule</title>
+    <style>
+      .boot-page {
+        min-height: 100vh;
+        box-sizing: border-box;
+        padding: 0 24px 56px;
+        background: radial-gradient(1100px 520px at 70% -10%, #12233d 0%, #060912 62%);
+        color: #dfe8f6;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.65;
+      }
+      .boot-bar {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 22px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+      .boot-main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding-top: 56px;
+      }
+      .boot-eyebrow {
+        margin: 0 0 14px;
+        color: #7cf5c8;
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .boot-page h1 {
+        margin: 0 0 16px;
+        color: #f3f7ff;
+        font-size: clamp(34px, 6vw, 56px);
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+      }
+      .boot-lede {
+        max-width: 720px;
+        margin: 0 0 24px;
+        color: #c6d3e6;
+        font-size: 18px;
+      }
+      .boot-list {
+        max-width: 720px;
+        margin: 0 0 24px;
+        padding-left: 22px;
+        color: #c6d3e6;
+      }
+      .boot-list li { margin-bottom: 8px; }
+      .boot-page p { max-width: 720px; color: #c6d3e6; }
+      .boot-links a {
+        color: #7cf5c8;
+        text-decoration: none;
+        border-bottom: 1px solid rgba(124, 245, 200, 0.35);
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Static content shown before the app boots and to non-JavaScript visitors. -->
+      <div class="boot-page">
+        <header class="boot-bar">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true"><g transform="rotate(-32 32 32)"><rect x="14" y="20" width="36" height="24" rx="12" stroke="#7CF5C8" stroke-width="5"/><line x1="32" y1="20" x2="32" y2="44" stroke="#7CF5C8" stroke-width="5"/><circle cx="32" cy="32" r="5" fill="#FFC46B"/></g></svg>
+          <span>Shelby Capsule</span>
+        </header>
+        <main class="boot-main">
+          <p class="boot-eyebrow">Shelby S3 Gateway · browser-only tool</p>
+          <h1>Shelby Capsule</h1>
+          <p class="boot-lede">
+            Shelby Capsule is a free, browser-based tool that packs small files into one encrypted capsule for the
+            Shelby S3 Gateway, avoids the 10 MiB per-object minimum billing, and creates zero-knowledge share links
+            that open in any browser.
+          </p>
+          <ul class="boot-list">
+            <li><strong>Pack &amp; seal:</strong> combine many small files into one AES-256-GCM encrypted capsule and see the billed size before uploading.</li>
+            <li><strong>Manage your bucket:</strong> connect with your own Shelby access key to list, download and delete objects.</li>
+            <li><strong>Share a link:</strong> the decryption key stays in the link fragment and never reaches a server.</li>
+          </ul>
+          <p>
+            No account or sign-in is required. Optional Google sign-in is available only for backing up saved
+            connections and capsule keys to your own Google Drive, and stays off until you enable it.
+            <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a>
+          </p>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
