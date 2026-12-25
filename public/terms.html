@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Terms of Service — Shelby Capsule</title>
+    <meta name="description" content="Terms of service for Shelby Capsule, a browser-only capsule builder and viewer for the Shelby S3 Gateway." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; background: #060912; color: #dfe8f6;
+        font: 16px/1.7 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+      .page { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px; }
+      .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; margin-bottom: 36px; }
+      .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: #0B1220; display: grid; place-items: center; border: 1px solid #24314a; }
+      .brand-name { font-weight: 650; letter-spacing: -0.01em; }
+      .brand-tag { margin-left: auto; color: #7f91ad; font-size: 13px; }
+      h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 8px; color: #f3f7ff; }
+      .updated { color: #8193af; font-size: 14px; margin: 0 0 32px; }
+      h2 { font-size: 18px; line-height: 1.3; margin: 30px 0 8px; color: #f3f7ff; }
+      p, li { color: #c6d3e6; }
+      ul { padding-left: 22px; }
+      li { margin-bottom: 8px; }
+      a { color: #7CF5C8; text-decoration: none; border-bottom: 1px solid rgba(124, 245, 200, 0.35); }
+      a:hover { border-bottom-color: currentColor; }
+      code { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #111a2b; border: 1px solid #22304a; border-radius: 6px; padding: 1px 6px; color: #d9e6f8; }
+      .callout { margin: 24px 0; padding: 16px 18px; border: 1px solid #24314a; background: #0b1322; border-radius: 14px; }
+      .callout p { margin: 0; }
+      footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #1b2840; display: flex; flex-wrap: wrap; gap: 14px 24px; color: #8193af; font-size: 14px; }
+      footer a { color: #b9c8de; border-bottom-color: #354663; }
+      @media (max-width: 520px) { .brand-tag { display: none; } .page { padding: 32px 18px 56px; } }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 64 64" fill="none"><g transform="rotate(-32 32 32)"><rect x="14" y="20" width="36" height="24" rx="12" stroke="#7CF5C8" stroke-width="5"/><line x1="32" y1="20" x2="32" y2="44" stroke="#7CF5C8" stroke-width="5"/><circle cx="32" cy="32" r="5" fill="#FFC46B"/></g></svg>
+        </span>
+        <span class="brand-name">Shelby Capsule</span>
+        <span class="brand-tag">Shelby S3 Gateway</span>
+      </a>
+
+      <h1>Terms of Service</h1>
+      <p class="updated">Last updated: December 25, 2026</p>
+
+      <div class="callout">
+        <p>By using Shelby Capsule you agree to these terms. If you do not agree, do not use the service.</p>
+      </div>
+
+      <h2>What the service is</h2>
+      <p>Shelby Capsule is a free, static, browser-based utility that packs files into encrypted capsules, uploads them through the Shelby S3 Gateway using credentials you provide, and opens capsules shared with you. It is an independent project and is not operated by Shelby or Google.</p>
+
+      <h2>Your responsibilities</h2>
+      <ul>
+        <li>You are responsible for your Shelby access keys, bucket configuration, Google account and any activity performed with them. Keep your secret access key private.</li>
+        <li>You must have the right to upload, package and share any file you process, and you must comply with applicable laws and with Shelby's and Google's terms.</li>
+        <li>Do not use the service to distribute malware, unlawful content, or to infringe others' rights. Do not attempt to disrupt or abuse the service or third-party infrastructure.</li>
+      </ul>
+
+      <h2>Keys, encryption and backups</h2>
+      <ul>
+        <li>Capsule encryption happens in your browser. Share links carry decryption material after the <code>#</code> fragment; anyone who receives a link and its key can decrypt the capsule, so share links carefully.</li>
+        <li>Billing estimates shown in the app are informational and based on the documented 10 MiB object/part minimum. Your Shelby console is the source of truth for usage and charges.</li>
+        <li>Optional Google Drive backup stores a sync snapshot in your own Drive app folder. You can delete it at any time from the Account menu.</li>
+      </ul>
+
+      <h2>No warranty</h2>
+      <p>The service is provided "as is" and "as available", without warranties of any kind, express or implied, including fitness for a particular purpose, availability, or freedom from errors. Files, links and credentials are stored or transmitted using third-party services and browser storage, and you use the service at your own risk. Keep independent copies of anything important.</p>
+
+      <h2>Limitation of liability</h2>
+      <p>To the fullest extent permitted by law, the maintainers will not be liable for any indirect, incidental, special or consequential damages, or for loss of data, credentials, files, profits or goodwill arising from your use of the service.</p>
+
+      <h2>Changes and contact</h2>
+      <p>These terms may be updated and the new version will be posted on this page with a new date. Questions can be sent to <a href="mailto:wuya51@gmail.com">wuya51@gmail.com</a>.</p>
+
+      <footer>
+        <a href="/">← Back to Shelby Capsule</a>
+        <a href="/privacy.html">Privacy Policy</a>
+      </footer>
+    </div>
+  </body>
+</html>

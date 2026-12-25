@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy — Shelby Capsule</title>
+    <meta name="description" content="Privacy policy for Shelby Capsule, a browser-only capsule builder and viewer for the Shelby S3 Gateway." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; background: #060912; color: #dfe8f6;
+        font: 16px/1.7 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+      .page { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px; }
+      .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; margin-bottom: 36px; }
+      .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: #0B1220; display: grid; place-items: center; border: 1px solid #24314a; }
+      .brand-name { font-weight: 650; letter-spacing: -0.01em; }
+      .brand-tag { margin-left: auto; color: #7f91ad; font-size: 13px; }
+      h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 8px; color: #f3f7ff; }
+      .updated { color: #8193af; font-size: 14px; margin: 0 0 32px; }
+      h2 { font-size: 18px; line-height: 1.3; margin: 30px 0 8px; color: #f3f7ff; }
+      p, li { color: #c6d3e6; }
+      ul { padding-left: 22px; }
+      li { margin-bottom: 8px; }
+      a { color: #7CF5C8; text-decoration: none; border-bottom: 1px solid rgba(124, 245, 200, 0.35); }
+      a:hover { border-bottom-color: currentColor; }
+      code { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #111a2b; border: 1px solid #22304a; border-radius: 6px; padding: 1px 6px; color: #d9e6f8; }
+      .callout { margin: 24px 0; padding: 16px 18px; border: 1px solid #24314a; background: #0b1322; border-radius: 14px; }
+      .callout p { margin: 0; }
+      footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #1b2840; display: flex; flex-wrap: wrap; gap: 14px 24px; color: #8193af; font-size: 14px; }
+      footer a { color: #b9c8de; border-bottom-color: #354663; }
+      @media (max-width: 520px) { .brand-tag { display: none; } .page { padding: 32px 18px 56px; } }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 64 64" fill="none"><g transform="rotate(-32 32 32)"><rect x="14" y="20" width="36" height="24" rx="12" stroke="#7CF5C8" stroke-width="5"/><line x1="32" y1="20" x2="32" y2="44" stroke="#7CF5C8" stroke-width="5"/><circle cx="32" cy="32" r="5" fill="#FFC46B"/></g></svg>
+        </span>
+        <span class="brand-name">Shelby Capsule</span>
+        <span class="brand-tag">Shelby S3 Gateway</span>
+      </a>
+
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: December 25, 2026</p>
+
+      <div class="callout">
+        <p>Shelby Capsule is a static, browser-only application. It has no backend of its own, no accounts, no analytics and no advertising. Your keys and files are handled in your browser and sent only to the services you choose to use.</p>
+      </div>
+
+      <h2>What is stored in your browser</h2>
+      <ul>
+        <li><b>S3 connection details</b> (bucket, access key ID, secret access key): kept in <code>sessionStorage</code> while you use the tab, or in <code>localStorage</code> if you choose <em>Remember on this device</em> or save connections.</li>
+        <li><b>Capsule link keys</b>: a key embedded in a capsule's share link is kept only when you choose to save it to the on-device key vault so you can re-share later. Passphrase-protected capsules are never stored.</li>
+        <li><b>Google sign-in session</b>: if you voluntarily sign in with Google, a short-lived access token is kept in <code>sessionStorage</code> (about one hour) and can be cleared any time with <em>Sign out</em>.</li>
+        <li><b>Preferences</b>: whether Drive backup is switched on.</li>
+      </ul>
+      <p>You can clear all of it by signing out, disconnecting, or clearing site data in your browser.</p>
+
+      <h2>What is sent to third parties</h2>
+      <ul>
+        <li><b>Shelby S3 Gateway</b> (<code>s3.beta.shelby.xyz</code>): files you upload, plus the list/delete/read requests you trigger. Requests are signed with your Shelby access key, which is sent only to the gateway.</li>
+        <li><b>Google</b> (optional): Google Identity Services authenticates you and returns an access token. Only when you turn on Drive backup does the app read and write <code>shelby-capsule-sync.json</code> in your private Google Drive <code>appDataFolder</code>. We never receive your Google token or your Drive data.</li>
+        <li><b>Capsule recipients</b>: a share link points directly at a presigned URL on the Shelby gateway. The decryption key lives after the <code>#</code> in the link; browsers do not send that fragment over HTTP, so it stays out of server logs.</li>
+        <li><b>Hosting</b>: the site is served as static files by Vercel, which may process standard access logs under <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noreferrer">Vercel's privacy policy</a>.</li>
+      </ul>
+      <p>We do not sell, rent, or share personal data. We do not use tracking cookies.</p>
+
+      <h2>Children</h2>
+      <p>The service is a developer tool and is not directed to children under 13 (or the local age of digital consent).</p>
+
+      <h2>Changes and contact</h2>
+      <p>Any changes to this policy will be posted on this page with a new date. Questions or requests can be sent to <a href="mailto:wuya51@gmail.com">wuya51@gmail.com</a>.</p>
+
+      <footer>
+        <a href="/">← Back to Shelby Capsule</a>
+        <a href="/terms.html">Terms of Service</a>
+      </footer>
+    </div>
+  </body>
+</html>
